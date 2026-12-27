@@ -2,6 +2,10 @@
 
 Leitor de voz (**Text-to-Speech**) **100% offline** para arquivos **Markdown (`.md`, `.markdown`), texto simples (`.txt`), Microsoft Word (`.docx`) e PDF (`.pdf`)**, projetado para reduzir o cansaço visual com leitura natural em português brasileiro (**Kokoro-ONNX**).
 
+> **Apresentação ao vivo (GitHub Pages):**  
+> • [Ver apresentação moderna do projeto](https://ranmat77.github.io/leitor-virtual/apresentacao.html)  
+> • [Ver guia visual passo a passo para iniciantes](https://ranmat77.github.io/leitor-virtual/docs/apresentacao-guia-rapido.html)
+
 ## Recursos Principais
 
 - **Vozes neurais locais (sem internet)**: PT-BR (`pf_dora`, `pm_alex`, `pm_santa`) e EN-US (`af_heart`, `am_michael`) via `kokoro-onnx` (sem necessidade de instalar `espeak-ng` manualmente).
