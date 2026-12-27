@@ -49,3 +49,9 @@ O script `scripts/download_models.py` baixa os arquivos oficiais do Kokoro-ONNX 
 ```powershell
 .\.venv\Scripts\python.exe -m pytest -v
 ```
+
+## Licença
+
+O código-fonte deste projeto é distribuído sob a licença **[MIT](LICENSE)**.  
+Bibliotecas de terceiros instaladas pelo `requirements.txt` (como `PyMuPDF` sob AGPL-3.0, `phonemizer` e `espeakng-loader` sob GPL-3.0) e o modelo **Kokoro-82M** (Apache-2.0) mantêm suas próprias licenças originais.
+
