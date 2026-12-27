@@ -1,0 +1,50 @@
+==================================================
+  LEITOR VIRTUAL - COMO INSTALAR E USAR
+==================================================
+
+1. REQUISITO (UMA UNICA VEZ)
+   - Instale o Python 3.12 (ou 3.10 a 3.13) em:
+     https://www.python.org/downloads/
+   - IMPORTANTE: na primeira tela da instalacao do Python,
+     marque a caixinha "Add Python to PATH" antes de
+     clicar em "Install Now".
+
+2. INSTALAR O LEITOR VIRTUAL
+   - Extraia todos os arquivos do .zip em uma pasta de sua
+     preferencia (ex.: Documentos\Leitor Virtual).
+   - De dois cliques no arquivo: instalar.bat
+   - Aguarde ate aparecer a mensagem:
+     "Instalacao concluida com sucesso!"
+   - Na primeira vez, o instalador vai baixar os pacotes e
+     os modelos de voz offline (se a pasta "models" ja veio
+     junto, o processo sera ainda mais rapido).
+
+3. COMO ABRIR O PROGRAMA
+   - De dois cliques no arquivo: LeitorVirtual.exe
+   - O programa vai iniciar em segundo plano (sem janela
+     preta) e abrir automaticamente no seu navegador.
+   - Assim que abrir, o Guia do Usuario ja estara pronto
+     na tela: basta clicar no botao azul de Play para ouvir!
+
+4. COMO FECHAR O PROGRAMA
+   - Basta fechar a aba do navegador.
+   - O servidor se encerra sozinho alguns segundos depois,
+     sem deixar nada rodando em segundo plano.
+
+5. EXPORTAR EM MP3 (OPCIONAL)
+   - A exportacao em WAV ja funciona automaticamente.
+   - Para exportar em MP3, e necessario ter o FFmpeg
+     instalado e disponivel no PATH do Windows.
+
+6. DICAS RAPIDAS
+   - Se o LeitorVirtual.exe nao abrir, execute o arquivo
+     iniciar.bat para ver se aparece alguma mensagem de erro.
+   - Formatos aceitos: .md, .markdown, .txt, .docx e .pdf
+     (PDFs escaneados como imagem nao possuem texto
+     selecionavel).
+   - Voce tambem pode abrir o arquivo apresentacao.html
+     com dois cliques para ver um resumo visual rapido.
+
+==================================================
+  Powered by RMM Studios
+==================================================

@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Apresentação — Como Usar o Leitor Virtual</title>
+  <style>
+    :root {
+      --bg: #121418;
+      --surface: #1a1d24;
+      --elevated: #212631;
+      --border: #2c3340;
+      --text: #eceae3;
+      --muted: #a6b0bf;
+      --accent: #64b5f6;
+      --accent-soft: #1f2a3a;
+      --green: #58c78a;
+      --green-soft: rgba(88, 199, 138, 0.14);
+      --amber: #e5b567;
+      --amber-soft: rgba(229, 181, 103, 0.13);
+      --font: "Segoe UI", system-ui, -apple-system, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .deck-header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(26, 29, 36, 0.96);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .deck-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 600;
+      font-size: 1rem;
+    }
+
+    .deck-brand-badge {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid rgba(100, 181, 246, 0.35);
+      border-radius: 999px;
+      padding: 3px 10px;
+      font-size: 0.78rem;
+      font-weight: 500;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--elevated);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.95rem;
+      font-weight: 600;
+      padding: 10px 18px;
+      border-radius: 10px;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: background-color 150ms ease, border-color 150ms ease;
+    }
+
+    .btn:hover:not(:disabled) {
+      background: #2b3140;
+      border-color: var(--accent);
+    }
+
+    .btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--accent-soft);
+      border-color: rgba(100, 181, 246, 0.45);
+      color: #d6ecfe;
+    }
+
+    .btn-sm {
+      padding: 7px 13px;
+      font-size: 0.85rem;
+    }
+
+    main {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 28px 20px 108px;
+    }
+
+    .slide {
+      display: none;
+      width: min(980px, 100%);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 40px 44px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+      animation: fadeIn 200ms ease;
+    }
+
+    .slide.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .slide-kicker {
+      display: inline-block;
+      color: var(--accent);
+      font-size: 0.85rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+
+    .slide h1, .slide h2 {
+      margin: 0 0 14px;
+      font-size: clamp(1.6rem, 3vw, 2.2rem);
+      line-height: 1.25;
+      color: #f3f1ec;
+    }
+
+    .slide .lead {
+      font-size: 1.12rem;
+      line-height: 1.7;
+      color: var(--muted);
+      margin: 0 0 26px;
+      max-width: 66ch;
+    }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 28px;
+      align-items: center;
+    }
+
+    .cards-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .cards-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--elevated);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+    }
+
+    .card h3 {
+      margin: 0 0 8px;
+      font-size: 1.08rem;
+      color: #f2f0eb;
+    }
+
+    .card p {
+      margin: 0;
+      font-size: 0.98rem;
+      line-height: 1.6;
+      color: var(--muted);
+    }
+
+    .format-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .pill {
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      background: var(--accent-soft);
+      border: 1px solid rgba(100, 181, 246, 0.35);
+      color: #d6ecfe;
+    }
+
+    .step-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .step-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      background: var(--elevated);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 15px 18px;
+      font-size: 1.02rem;
+      line-height: 1.55;
+    }
+
+    .step-num {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: var(--accent);
+      color: #0e141b;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .tip-box {
+      margin-top: 20px;
+      padding: 15px 18px;
+      border-radius: 12px;
+      background: var(--amber-soft);
+      border: 1px solid rgba(229, 181, 103, 0.38);
+      color: #f4dfb3;
+      font-size: 0.98rem;
+      line-height: 1.55;
+    }
+
+    .ok-box {
+      margin-top: 20px;
+      padding: 15px 18px;
+      border-radius: 12px;
+      background: var(--green-soft);
+      border: 1px solid rgba(88, 199, 138, 0.38);
+      color: #c8f1da;
+      font-size: 0.98rem;
+      line-height: 1.55;
+    }
+
+    .illustration {
+      background: #14171d;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .illustration svg {
+      width: 100%;
+      max-width: 360px;
+      height: auto;
+      display: block;
+    }
+
+    .kbd {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: #121418;
+      border: 1px solid #3c4454;
+      font-family: "Consolas", monospace;
+      font-size: 0.9rem;
+      color: #e6f2fc;
+    }
+
+    .deck-footer {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 20;
+      background: rgba(26, 29, 36, 0.97);
+      border-top: 1px solid var(--border);
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .dots {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .dot {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--elevated);
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+
+    .dot.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #0e141b;
+    }
+
+    .counter {
+      font-size: 0.9rem;
+      color: var(--muted);
+      text-align: center;
+      min-width: 90px;
+    }
+
+    @media (max-width: 820px) {
+      .slide { padding: 26px 20px; }
+      .two-col, .cards-3, .cards-2 { grid-template-columns: 1fr; }
+      .deck-footer { padding: 12px; gap: 8px; }
+      .dots { display: none; }
+    }
+
+    @media print {
+      body { background: #ffffff; color: #111111; }
+      .deck-header, .deck-footer { display: none !important; }
+      main { display: block; padding: 0; }
+      .slide {
+        display: block !important;
+        width: 100%;
+        box-shadow: none;
+        border: 1px solid #cccccc;
+        background: #ffffff;
+        color: #111111;
+        page-break-after: always;
+        margin-bottom: 16px;
+      }
+      .slide h1, .slide h2, .card h3 { color: #111111; }
+      .slide .lead, .card p { color: #333333; }
+      .card, .step-item { background: #f7f7f7; border-color: #dddddd; color: #111111; }
+      .illustration { background: #1a1d24; }
+    }
+  </style>
+</head>
+<body>
+  <header class="deck-header">
+    <div class="deck-brand">
+      <span>Leitor Virtual</span>
+      <span class="deck-brand-badge">Guia Visual para Iniciantes</span>
+    </div>
+    <div class="header-actions">
+      <button type="button" class="btn btn-sm" id="btn-print" title="Imprimir todos os slides ou salvar em PDF">Imprimir / PDF</button>
+      <a href="/" class="btn btn-primary btn-sm">Voltar ao Leitor</a>
+    </div>
+  </header>
+
+  <main>
+    <!-- Slide 1: Boas-vindas -->
+    <section class="slide active" data-slide="1">
+      <span class="slide-kicker">Slide 1 de 8 · Boas-vindas</span>
+      <div class="two-col">
+        <div>
+          <h1>O que é o Leitor Virtual?</h1>
+          <p class="lead">
+            É um programa feito para <strong>ler seus documentos em voz alta</strong> com voz natural em português, descansando seus olhos quando o texto é longo.
+          </p>
+          <p class="lead" style="margin-bottom: 12px;">
+            Ele funciona <strong>100% no seu computador, sem precisar de internet</strong>, e seus arquivos nunca saem da sua máquina.
+          </p>
+          <div class="format-pills">
+            <span class="pill">Word (.docx)</span>
+            <span class="pill">PDF (.pdf)</span>
+            <span class="pill">Bloco de Notas (.txt)</span>
+            <span class="pill">Markdown (.md)</span>
+          </div>
+        </div>
+        <div class="illustration" aria-hidden="true">
+          <svg viewBox="0 0 320 230" fill="none">
+            <rect x="24" y="34" width="128" height="162" rx="14" fill="#212631" stroke="#64b5f6" stroke-width="2.5"/>
+            <rect x="44" y="64" width="88" height="10" rx="5" fill="#64b5f6"/>
+            <rect x="44" y="88" width="88" height="8" rx="4" fill="#667185"/>
+            <rect x="44" y="106" width="76" height="8" rx="4" fill="#667185"/>
+            <rect x="44" y="128" width="88" height="14" rx="5" fill="#1f3b5c" stroke="#64b5f6" stroke-width="1.5"/>
+            <rect x="44" y="152" width="66" height="8" rx="4" fill="#667185"/>
+            <circle cx="222" cy="115" r="56" fill="#1f2a3a" stroke="#58c78a" stroke-width="2.5"/>
+            <path d="M196 105h14l18-16v52l-18-16h-14v-20z" fill="#58c78a"/>
+            <path d="M240 100c9 8 9 22 0 30" stroke="#58c78a" stroke-width="4" stroke-linecap="round"/>
+            <path d="M251 89c15 14 15 38 0 52" stroke="#64b5f6" stroke-width="4" stroke-linecap="round"/>
+            <path d="M158 115h24" stroke="#64b5f6" stroke-width="3" stroke-linecap="round" stroke-dasharray="5 5"/>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 2: Como abrir -->
+    <section class="slide" data-slide="2">
+      <span class="slide-kicker">Slide 2 de 8 · Primeiros Passos</span>
+      <h2>Como abrir o programa</h2>
+      <p class="lead">Você não precisa digitar comandos complicados. Basta seguir estes três passos simples:</p>
+      <ol class="step-list">
+        <li class="step-item">
+          <span class="step-num">1</span>
+          <div>Abra a pasta <strong>Leitor Virtual</strong> no seu computador.</div>
+        </li>
+        <li class="step-item">
+          <span class="step-num">2</span>
+          <div>Dê <strong>dois cliques rápidos</strong> no arquivo chamado <strong>iniciar.bat</strong>.</div>
+        </li>
+        <li class="step-item">
+          <span class="step-num">3</span>
+          <div>Uma janela preta vai aparecer e, em alguns segundos, o navegador abrirá sozinho com o Leitor Virtual pronto para uso.</div>
+        </li>
+      </ol>
+      <div class="tip-box">
+        <strong>Muito prático:</strong> enquanto estiver usando, deixe a janela preta aberta (pode minimizá-la). Assim que você <strong>fechar a aba do navegador</strong>, ela se encerra sozinha em poucos segundos — não fica nada rodando escondido!
+      </div>
+    </section>
+
+    <!-- Slide 3: Como colocar um documento -->
+    <section class="slide" data-slide="3">
+      <span class="slide-kicker">Slide 3 de 8 · Abrir Documentos</span>
+      <h2>Três jeitos fáceis de carregar um texto</h2>
+      <p class="lead">Escolha o jeito que for mais confortável para você no dia a dia:</p>
+      <div class="cards-3">
+        <div class="card">
+          <h3>1. Abrir arquivo</h3>
+          <p>Clique no botão <strong>Abrir arquivo</strong> no topo da tela e escolha um arquivo do Word (<code>.docx</code>), PDF (<code>.pdf</code>), Bloco de Notas (<code>.txt</code>) ou Markdown (<code>.md</code>).</p>
+        </div>
+        <div class="card">
+          <h3>2. Arrastar e soltar</h3>
+          <p>Pegue o arquivo com o mouse e solte em qualquer lugar dentro da janela do Leitor Virtual. Ele carrega na hora!</p>
+        </div>
+        <div class="card">
+          <h3>3. Vincular ao vivo</h3>
+          <p>Se você estiver editando um arquivo e quiser que o texto atualize toda vez que salvar, clique em <strong>Vincular arquivo ao vivo</strong>.</p>
+        </div>
+      </div>
+      <div class="ok-box">
+        <strong>E se eu quiser só copiar e colar um pedaço de texto?</strong> Clique em <strong>Colar texto</strong> no topo, cole o texto no quadro grande e aperte <strong>Carregar texto</strong>.
+      </div>
+    </section>
+
+    <!-- Slide 4: Controles de áudio -->
+    <section class="slide" data-slide="4">
+      <span class="slide-kicker">Slide 4 de 8 · Ouvir o Texto</span>
+      <h2>Conhecendo os botões do rodapé</h2>
+      <p class="lead">Na parte de baixo da tela fica o controle de áudio — parecido com um aparelho de som:</p>
+      <div class="illustration" style="margin-bottom: 22px;" aria-hidden="true">
+        <svg viewBox="0 0 680 110" fill="none" style="max-width: 100%;">
+          <rect x="6" y="10" width="668" height="90" rx="14" fill="#1e222b" stroke="#373e4c" stroke-width="2"/>
+          <rect x="26" y="22" width="628" height="6" rx="3" fill="#2c3340"/>
+          <rect x="26" y="22" width="240" height="6" rx="3" fill="#64b5f6"/>
+          <text x="34" y="56" fill="#eceae3" font-family="Segoe UI" font-size="14" font-weight="600">Lendo</text>
+          <text x="34" y="76" fill="#a6b0bf" font-family="Segoe UI" font-size="13">Parágrafo 3 de 12</text>
+          <circle cx="272" cy="60" r="16" fill="#2a303d"/>
+          <polygon points="276,52 264,60 276,68" fill="#eceae3"/>
+          <circle cx="322" cy="60" r="24" fill="#64b5f6"/>
+          <polygon points="316,49 336,60 316,71" fill="#0e141b"/>
+          <circle cx="372" cy="60" r="16" fill="#2a303d"/>
+          <polygon points="368,52 380,60 368,68" fill="#eceae3"/>
+          <rect x="424" y="44" width="68" height="32" rx="7" fill="#15181f" stroke="#373e4c"/>
+          <text x="444" y="65" fill="#eceae3" font-family="Segoe UI" font-size="13">1.0x</text>
+          <rect x="502" y="44" width="146" height="32" rx="7" fill="#15181f" stroke="#373e4c"/>
+          <text x="518" y="65" fill="#eceae3" font-family="Segoe UI" font-size="13">Dora (PT-BR)</text>
+        </svg>
+      </div>
+      <div class="cards-2">
+        <div class="card">
+          <h3>Botão azul (Tocar / Pausar)</h3>
+          <p>Começa ou pausa a leitura. Você também pode apertar a tecla <span class="kbd">Espaço</span> do teclado.</p>
+        </div>
+        <div class="card">
+          <h3>Setas (Anterior / Próximo)</h3>
+          <p>Volta um parágrafo ou pula para o próximo. No teclado, use as setas <span class="kbd">←</span> e <span class="kbd">→</span>.</p>
+        </div>
+        <div class="card">
+          <h3>Velocidade (0.75x até 2.0x)</h3>
+          <p>Deixe mais devagar (<code>0.75x</code>) para estudar com calma ou mais rápido (<code>1.25x</code>, <code>1.5x</code>) para revisar textos grandes.</p>
+        </div>
+        <div class="card">
+          <h3>Escolha da Voz</h3>
+          <p>Escolha entre vozes femininas e masculinas em português (<strong>Dora</strong>, <strong>Alex</strong> ou <strong>Santa</strong>). A escolha fica salva para a próxima vez.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 5: Começar de qualquer ponto -->
+    <section class="slide" data-slide="5">
+      <span class="slide-kicker">Slide 5 de 8 · Navegação Inteligente</span>
+      <h2>Como começar de onde você quiser</h2>
+      <p class="lead">Precisa rever uma parte específica ou continuar de onde parou ontem? Você tem quatro opções simples:</p>
+      <div class="cards-2">
+        <div class="card">
+          <h3>Clique no parágrafo ou linha</h3>
+          <p>Basta dar um clique com o mouse em qualquer parágrafo (ou em uma linha de tabela) que a leitura começa imediatamente dali.</p>
+        </div>
+        <div class="card">
+          <h3>Selecione um trecho com o mouse</h3>
+          <p>Arraste o mouse sobre algumas palavras. Vai aparecer o botão azul <strong>Ler a partir daqui</strong> — clique nele para começar daquele ponto exato!</p>
+        </div>
+        <div class="card">
+          <h3>Botão "Ir para trecho"</h3>
+          <p>No topo do texto, clique em <strong>Ir para trecho</strong> (ou aperte <span class="kbd">Ctrl</span> + <span class="kbd">K</span>) para procurar uma palavra, digitar o número do parágrafo ou escolher um capítulo.</p>
+        </div>
+        <div class="card">
+          <h3>Retomar daqui</h3>
+          <p>Quando você reabre um documento que já estava lendo, aparece uma faixa azul no topo perguntando se deseja <strong>Retomar daqui</strong>.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 6: Conforto para os olhos e tabelas -->
+    <section class="slide" data-slide="6">
+      <span class="slide-kicker">Slide 6 de 8 · Conforto Visual</span>
+      <h2>Cuidado com a sua visão</h2>
+      <p class="lead">A tela foi desenhada com cores escuras suaves para não cansar os olhos durante leituras longas.</p>
+      <div class="cards-3">
+        <div class="card">
+          <h3>Aumentar a letra</h3>
+          <p>Use os botões <strong>A-</strong> e <strong>A+</strong> no canto superior direito para deixar o texto do tamanho ideal para você.</p>
+        </div>
+        <div class="card">
+          <h3>Rolagem automática</h3>
+          <p>O programa destaca a frase que está sendo lida em azul suave e rola a tela sozinho para acompanhar. Você pode pausar isso no botão <strong>Auto-scroll</strong>.</p>
+        </div>
+        <div class="card">
+          <h3>Tabelas mais rápidas</h3>
+          <p>Em documentos com tabelas (Word ou Markdown), o programa lê <strong>uma linha por vez</strong>, deixando o som bem mais rápido e fácil de acompanhar.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 7: Salvar áudio -->
+    <section class="slide" data-slide="7">
+      <span class="slide-kicker">Slide 7 de 8 · Salvar Áudio</span>
+      <h2>Como salvar a leitura para ouvir depois</h2>
+      <p class="lead">Você pode transformar todo o documento em um arquivo de áudio para mandar no celular ou ouvir longe do computador:</p>
+      <ol class="step-list">
+        <li class="step-item">
+          <span class="step-num">1</span>
+          <div>Carregue o documento normalmente e escolha a <strong>voz</strong> e a <strong>velocidade</strong> desejadas no rodapé.</div>
+        </li>
+        <li class="step-item">
+          <span class="step-num">2</span>
+          <div>Clique em <strong>Exportar MP3</strong> (arquivo mais leve, ideal para celular e WhatsApp) ou <strong>Exportar WAV</strong> (qualidade máxima).</div>
+        </li>
+        <li class="step-item">
+          <span class="step-num">3</span>
+          <div>Aguarde o botão mudar de <em>"Exportando..."</em> para o normal. O arquivo será salvo automaticamente na sua pasta <strong>Downloads</strong>.</div>
+        </li>
+      </ol>
+      <div class="tip-box">
+        <strong>Atenção:</strong> documentos muito longos podem levar alguns minutos para gerar o áudio completo. Deixe a aba aberta enquanto estiver exportando.
+      </div>
+    </section>
+
+    <!-- Slide 8: Perguntas frequentes -->
+    <section class="slide" data-slide="8">
+      <span class="slide-kicker">Slide 8 de 8 · Dúvidas Comuns</span>
+      <h2>Se algo não sair como esperado</h2>
+      <div class="cards-2">
+        <div class="card">
+          <h3>"Não está saindo som!"</h3>
+          <p>Verifique se o volume do computador não está no mudo e se o navegador não silenciou a aba. Confira também se a janela preta continua aberta.</p>
+        </div>
+        <div class="card">
+          <h3>"Este PDF não tem texto selecionável"</h3>
+          <p>Isso acontece com PDFs feitos como foto/escaneados. O programa só lê PDFs com texto digital (onde você consegue selecionar as palavras com o mouse).</p>
+        </div>
+        <div class="card">
+          <h3>"Tenho um arquivo .doc antigo"</h3>
+          <p>Abra no Word (ou LibreOffice) e use <strong>Salvar Como → Documento do Word (.docx)</strong>. Depois é só abrir no Leitor Virtual!</p>
+        </div>
+        <div class="card">
+          <h3>"Fechei a janela sem querer"</h3>
+          <p>Ao fechar a aba do navegador, o programa se desliga sozinho em alguns segundos. Para voltar, dê dois cliques em <strong>iniciar.bat</strong> e use <strong>Retomar daqui</strong>.</p>
+        </div>
+      </div>
+      <div class="ok-box" style="text-align: center;">
+        <strong>Tudo pronto!</strong> Clique em <strong>Voltar ao Leitor</strong> no canto superior direito para começar a ouvir seus textos com tranquilidade.
+      </div>
+    </section>
+  </main>
+
+  <footer class="deck-footer">
+    <button type="button" class="btn" id="btn-prev">← Anterior</button>
+    <div style="display: flex; flex-direction: column; align-items: center; gap: 6px;">
+      <div class="dots" id="slide-dots" aria-label="Escolher slide"></div>
+      <span class="counter" id="slide-counter">Slide 1 de 8</span>
+    </div>
+    <button type="button" class="btn btn-primary" id="btn-next">Próximo →</button>
+  </footer>
+
+  <script>
+    (() => {
+      const slides = Array.from(document.querySelectorAll('.slide'));
+      const total = slides.length;
+      const btnPrev = document.getElementById('btn-prev');
+      const btnNext = document.getElementById('btn-next');
+      const btnPrint = document.getElementById('btn-print');
+      const counter = document.getElementById('slide-counter');
+      const dotsWrap = document.getElementById('slide-dots');
+      let current = 0;
+
+      slides.forEach((_, idx) => {
+        const dot = document.createElement('button');
+        dot.type = 'button';
+        dot.className = 'dot';
+        dot.textContent = String(idx + 1);
+        dot.title = `Ir para o slide ${idx + 1}`;
+        dot.addEventListener('click', () => showSlide(idx));
+        dotsWrap.appendChild(dot);
+      });
+
+      const dots = Array.from(dotsWrap.querySelectorAll('.dot'));
+
+      function showSlide(index) {
+        current = Math.max(0, Math.min(total - 1, index));
+        slides.forEach((s, i) => s.classList.toggle('active', i === current));
+        dots.forEach((d, i) => d.classList.toggle('active', i === current));
+        counter.textContent = `Slide ${current + 1} de ${total}`;
+        btnPrev.disabled = current === 0;
+        btnNext.disabled = current === total - 1;
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      btnPrev.addEventListener('click', () => showSlide(current - 1));
+      btnNext.addEventListener('click', () => showSlide(current + 1));
+      btnPrint.addEventListener('click', () => window.print());
+
+      window.addEventListener('keydown', (event) => {
+        if (event.key === 'ArrowRight' || event.key === 'PageDown') {
+          showSlide(current + 1);
+        } else if (event.key === 'ArrowLeft' || event.key === 'PageUp') {
+          showSlide(current - 1);
+        } else if (event.key === 'Home') {
+          showSlide(0);
+        } else if (event.key === 'End') {
+          showSlide(total - 1);
+        }
+      });
+
+      showSlide(0);
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Leitor Virtual — Leitura offline de MD, TXT, DOCX e PDF</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231a1d24'/%3E%3Cpath d='M9 10h6a3 3 0 0 1 3 3v10a2.5 2.5 0 0 0-2.5-2.5H9V10zm14 0h-2v10.5h2V10z' fill='%2364b5f6'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/static/styles.css">
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+  <!-- Overlay de Drag-and-Drop na página inteira -->
+  <div id="drop-overlay" class="drop-overlay hidden" aria-hidden="true">
+    <div class="drop-overlay-card">
+      <svg class="icon-xl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M12 3v12"/>
+        <path d="m7 10 5 5 5-5"/>
+        <path d="M5 19h14"/>
+      </svg>
+      <p class="drop-overlay-title">Solte seu documento aqui</p>
+      <p class="drop-overlay-subtitle">Suporta <code>.md</code>, <code>.txt</code>, <code>.docx</code> e <code>.pdf</code></p>
+    </div>
+  </div>
+
+  <!-- Notificações Toast -->
+  <div id="toast-container" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- Popover flutuante ao selecionar texto -->
+  <div id="selection-popover" class="selection-popover hidden" role="dialog" aria-label="Iniciar leitura do trecho selecionado">
+    <button id="btn-play-selection" type="button" class="btn-selection-play">
+      <svg class="icon-xs" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <polygon points="6 4 20 12 6 20 6 4"/>
+      </svg>
+      <span>Ler a partir daqui</span>
+    </button>
+  </div>
+
+  <!-- Cabeçalho fixo / Barra de ações -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-group">
+        <img src="/static/assets/rmm-monogram-transparent.png" alt="RMM Studios" class="rmm-logo-top">
+        <span class="brand-divider" aria-hidden="true"></span>
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M2 6.5A2.5 2.5 0 0 1 4.5 4H10a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H4.5A2.5 2.5 0 0 0 2 19.5z"/>
+              <path d="M22 6.5A2.5 2.5 0 0 0 19.5 4H14a2 2 0 0 0-2 2v13a2 2 0 0 1 2-2h5.5a2.5 2.5 0 0 1 2.5 2.5z"/>
+            </svg>
+          </div>
+          <div class="brand-text">
+            <h1 class="brand-title">Leitor Virtual</h1>
+            <span class="brand-subtitle">Voz offline · MD, TXT, DOCX, PDF</span>
+          </div>
+        </div>
+      </div>
+
+      <nav class="topbar-actions" aria-label="Fontes de documento">
+        <div class="watch-group">
+          <button id="btn-watch-pick" type="button" class="btn btn-primary" title="Selecionar arquivo (.md, .txt, .docx ou .pdf) para leitura e atualização ao vivo">
+            <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="3"/>
+              <path d="M6.34 17.66a8 8 0 0 1 0-11.32"/>
+              <path d="M17.66 6.34a8 8 0 0 1 0 11.32"/>
+            </svg>
+            <span>Vincular arquivo ao vivo</span>
+          </button>
+          <button id="btn-watch-path-toggle" type="button" class="btn btn-ghost btn-compact" aria-expanded="false" aria-controls="watch-path-panel" title="Informar o caminho completo do arquivo">
+            Por caminho
+          </button>
+        </div>
+
+        <label for="file-input" class="btn btn-secondary file-label" role="button" tabindex="0" id="btn-open-file" title="Abrir arquivo .md, .txt, .docx ou .pdf">
+          <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+            <polyline points="14 2 14 8 20 8"/>
+          </svg>
+          <span>Abrir arquivo</span>
+        </label>
+        <input id="file-input" type="file" accept=".md,.markdown,.txt,.docx,.pdf,text/markdown,text/plain,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document" class="sr-only">
+
+        <button id="btn-paste-toggle" type="button" class="btn btn-secondary" aria-expanded="false" aria-controls="paste-panel" title="Colar texto diretamente">
+          <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="9" y="2" width="6" height="4" rx="1"/>
+            <path d="M9 4H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-3"/>
+            <line x1="8" y1="12" x2="16" y2="12"/>
+            <line x1="8" y1="16" x2="13" y2="16"/>
+          </svg>
+          <span>Colar texto</span>
+        </button>
+      </nav>
+
+      <div class="topbar-meta">
+        <a href="/guia" target="_blank" rel="noopener noreferrer" class="btn btn-ghost btn-compact" title="Abrir apresentação passo a passo de como usar o programa">Guia de uso</a>
+
+        <div id="live-badge" class="live-badge hidden" role="status" aria-live="polite">
+          <span class="live-dot" aria-hidden="true"></span>
+          <span id="live-badge-text" class="live-badge-text">Monitorando ao vivo</span>
+          <button id="btn-watch-stop" type="button" class="live-stop-btn" title="Parar monitoramento ao vivo">Parar</button>
+        </div>
+
+        <div class="font-controls" role="group" aria-label="Tamanho da fonte de leitura">
+          <button id="btn-font-dec" type="button" class="btn-icon-text" title="Diminuir fonte" aria-label="Diminuir tamanho da fonte">A-</button>
+          <span id="font-size-label" class="font-size-label" aria-live="polite">19px</span>
+          <button id="btn-font-inc" type="button" class="btn-icon-text" title="Aumentar fonte" aria-label="Aumentar tamanho da fonte">A+</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Banner discreto caso modelo TTS não esteja baixado -->
+    <div id="model-banner" class="alert-banner hidden" role="alert">
+      <div class="alert-banner-inner">
+        <svg class="icon-sm alert-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/>
+          <line x1="12" y1="9" x2="12" y2="13"/>
+          <line x1="12" y1="17" x2="12.01" y2="17"/>
+        </svg>
+        <p class="alert-banner-text">
+          Modelo de voz offline ainda não encontrado. Execute <code>python scripts/download_models.py</code> para habilitar a síntese de áudio e a exportação.
+        </p>
+        <button id="btn-banner-recheck" type="button" class="btn btn-ghost btn-compact">Verificar novamente</button>
+      </div>
+    </div>
+
+    <!-- Painel colapsável: vincular por caminho -->
+    <section id="watch-path-panel" class="drawer-panel hidden" aria-label="Vincular arquivo por caminho">
+      <div class="drawer-inner">
+        <form id="watch-path-form" class="inline-form">
+          <label for="watch-path-input" class="field-label">Caminho do arquivo (<code>.md</code>, <code>.txt</code>, <code>.docx</code> ou <code>.pdf</code>)</label>
+          <div class="inline-form-row">
+            <input
+              id="watch-path-input"
+              type="text"
+              class="text-input"
+              placeholder="Ex.: D:\Notas\rascunho.md"
+              autocomplete="off"
+              spellcheck="false"
+              required
+            >
+            <button id="btn-watch-start" type="submit" class="btn btn-primary">Iniciar</button>
+            <button id="btn-watch-path-close" type="button" class="btn btn-ghost">Fechar</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- Painel colapsável: colar Markdown -->
+    <section id="paste-panel" class="drawer-panel hidden" aria-label="Colar texto Markdown">
+      <div class="drawer-inner">
+        <form id="paste-form" class="paste-form">
+          <div class="paste-form-header">
+            <div class="field-group">
+              <label for="paste-title" class="field-label">Título (opcional)</label>
+              <input
+                id="paste-title"
+                type="text"
+                class="text-input"
+                placeholder="Ex.: Artigo sobre acessibilidade"
+                autocomplete="off"
+              >
+            </div>
+            <div class="paste-actions">
+              <button id="btn-paste-clear" type="button" class="btn btn-ghost btn-compact">Limpar</button>
+              <button id="btn-paste-close" type="button" class="btn btn-ghost btn-compact">Fechar</button>
+            </div>
+          </div>
+          <label for="paste-textarea" class="field-label">Conteúdo Markdown</label>
+          <textarea
+            id="paste-textarea"
+            class="text-area"
+            rows="7"
+            placeholder="Cole seu texto em Markdown aqui..."
+          ></textarea>
+          <div class="paste-form-footer">
+            <span class="field-hint">Blocos de código serão recolhidos e pulados automaticamente na leitura.</span>
+            <button id="btn-paste-load" type="submit" class="btn btn-primary">Carregar texto</button>
+          </div>
+        </form>
+      </div>
+    </section>
+  </header>
+
+  <!-- Área principal de leitura -->
+  <main class="reader-main">
+    <!-- Estado inicial acolhedor -->
+    <section id="empty-state" class="empty-state" aria-label="Boas-vindas">
+      <div class="empty-hero">
+        <div class="empty-icon-wrap" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 18.5a6.5 6.5 0 0 0 6.5-6.5V7a6.5 6.5 0 0 0-13 0v5a6.5 6.5 0 0 0 6.5 6.5Z"/>
+            <path d="M19 12a7 7 0 0 1-14 0"/>
+            <path d="M12 18.5V22"/>
+            <path d="M8.5 22h7"/>
+          </svg>
+        </div>
+        <h2>Ouça seus textos com conforto visual</h2>
+        <p class="empty-lead">
+          Uma interface escura e suave, 100% offline, feita para descansar seus olhos durante leituras longas em Markdown, texto simples, Word ou PDF.
+        </p>
+      </div>
+
+      <div class="steps-grid">
+        <article class="step-card">
+          <span class="step-number">1</span>
+          <h3>Vincule um arquivo ao vivo</h3>
+          <p>Clique em <strong>Vincular arquivo ao vivo</strong> para acompanhar um documento local (como no Bloco de Notas). Ao salvar, o texto atualiza aqui automaticamente.</p>
+        </article>
+
+        <article class="step-card">
+          <span class="step-number">2</span>
+          <h3>Arraste ou abra seu documento</h3>
+          <p>Solte qualquer arquivo <code>.md</code>, <code>.txt</code>, <code>.docx</code> ou <code>.pdf</code> nesta janela, ou clique em <strong>Abrir arquivo</strong>.</p>
+        </article>
+
+        <article class="step-card">
+          <span class="step-number">3</span>
+          <h3>Comece de onde quiser</h3>
+          <p>Clique em qualquer parágrafo, <strong>selecione um trecho com o mouse</strong> para ouvir dali, ou use <strong>Ir para trecho</strong> (<code>Ctrl+K</code>).</p>
+        </article>
+      </div>
+
+      <div class="empty-cta-row">
+        <button id="btn-empty-watch" type="button" class="btn btn-primary btn-lg">Vincular arquivo ao vivo</button>
+        <button id="btn-empty-paste" type="button" class="btn btn-secondary btn-lg">Colar texto</button>
+        <a href="/guia" target="_blank" rel="noopener noreferrer" class="btn btn-ghost btn-lg">Ver apresentação de uso</a>
+      </div>
+    </section>
+
+    <!-- Documento carregado -->
+    <section id="document-view" class="document-view hidden" aria-label="Conteúdo do documento">
+      <header class="doc-header">
+        <div class="doc-header-top">
+          <div class="doc-badges">
+            <span id="doc-source-badge" class="source-badge">Arquivo</span>
+            <span id="doc-filepath" class="doc-filepath hidden"></span>
+          </div>
+          <div class="doc-header-actions">
+            <button id="btn-jump-toggle" type="button" class="btn-toggle" aria-expanded="false" aria-controls="jump-panel" title="Buscar trecho, pular para parágrafo ou seção (Ctrl+K)">
+              <svg class="icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="11" cy="11" r="7"/>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+              </svg>
+              <span>Ir para trecho</span>
+            </button>
+            <button id="btn-autoscroll" type="button" class="btn-toggle active" aria-pressed="true" title="Ativar ou desativar rolagem automática até o parágrafo atual">
+              <svg class="icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="m7 15 5 5 5-5"/>
+                <path d="m7 9 5-5 5 5"/>
+              </svg>
+              <span>Auto-scroll</span>
+            </button>
+          </div>
+        </div>
+
+        <h2 id="doc-title" class="doc-title">Documento</h2>
+        <p id="doc-stats" class="doc-stats">0 blocos • 0 palavras • ~0 min</p>
+
+        <!-- Faixa acolhedora exibida apenas quando o guia inicial está carregado -->
+        <div id="guide-welcome-banner" class="guide-welcome-banner hidden" role="region" aria-label="Bem-vindo ao guia inicial">
+          <div class="guide-welcome-copy">
+            <strong>Primeira vez aqui?</strong>
+            <span>Aperte o botão abaixo (ou o botão azul de Play no rodapé) para <strong>ouvir como o Leitor Virtual funciona</strong>. Quando quiser, carregue seu próprio arquivo acima.</span>
+          </div>
+          <div class="guide-welcome-actions">
+            <button id="btn-guide-play" type="button" class="btn btn-primary">
+              <svg class="icon-xs" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <polygon points="6 4 20 12 6 20 6 4"/>
+              </svg>
+              <span>Ouvir o guia agora</span>
+            </button>
+            <a id="btn-guide-slides" href="/guia" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">Ver slides visuais</a>
+          </div>
+        </div>
+
+        <!-- Faixa discreta de retomada de leitura -->
+        <div id="resume-bar" class="resume-bar hidden" role="status" aria-live="polite">
+          <span id="resume-bar-text" class="resume-bar-text">Última posição salva</span>
+          <div class="resume-bar-actions">
+            <button id="btn-resume-go" type="button" class="btn btn-primary btn-compact">Retomar daqui</button>
+            <button id="btn-resume-dismiss" type="button" class="btn btn-ghost btn-compact" aria-label="Dispensar aviso de retomada" title="Dispensar">&times;</button>
+          </div>
+        </div>
+
+        <!-- Painel expansível: Ir para trecho -->
+        <section id="jump-panel" class="jump-panel hidden" aria-label="Ir para trecho do documento">
+          <div class="jump-controls-row">
+            <div class="jump-search-group">
+              <label for="jump-search-input" class="field-label">Buscar palavra ou trecho</label>
+              <input
+                id="jump-search-input"
+                type="search"
+                class="text-input"
+                placeholder="Digite parte da frase para localizar e ouvir dali..."
+                autocomplete="off"
+              >
+            </div>
+            <form id="jump-paragraph-form" class="jump-paragraph-form">
+              <label for="jump-paragraph-input" class="field-label">Parágrafo nº</label>
+              <div class="jump-paragraph-row">
+                <input
+                  id="jump-paragraph-input"
+                  type="number"
+                  min="1"
+                  step="1"
+                  class="text-input jump-number-input"
+                  placeholder="1"
+                  inputmode="numeric"
+                >
+                <button id="btn-jump-paragraph" type="submit" class="btn btn-secondary btn-compact">Ir</button>
+              </div>
+            </form>
+          </div>
+
+          <div id="jump-results" class="jump-results hidden" role="listbox" aria-label="Resultados da busca"></div>
+
+          <div id="jump-headings-wrap" class="jump-headings-wrap hidden">
+            <span class="jump-section-label">Seções do documento</span>
+            <div id="jump-headings-list" class="jump-headings-list"></div>
+          </div>
+        </section>
+      </header>
+
+      <article id="blocks-container" class="reading-content" aria-label="Blocos do documento"></article>
+    </section>
+
+    <div class="rmm-powered-badge" aria-label="Powered by RMM studio">
+      <span class="rmm-powered-label">Powered by</span>
+      <img src="/static/assets/rmm-monogram-transparent.png" alt="RMM studio" class="rmm-powered-logo">
+      <span class="rmm-powered-wordmark">studio</span>
+    </div>
+  </main>
+
+  <!-- Player fixo no rodapé -->
+  <footer class="player-bar" aria-label="Controles de reprodução de áudio">
+    <div
+      id="progress-track"
+      class="progress-track"
+      role="slider"
+      tabindex="0"
+      aria-label="Progresso da leitura"
+      aria-valuemin="0"
+      aria-valuemax="100"
+      aria-valuenow="0"
+      title="Clique para pular para qualquer parágrafo"
+    >
+      <div id="progress-fill" class="progress-fill"></div>
+    </div>
+
+    <div class="player-inner">
+      <!-- Estado e progresso -->
+      <div class="player-info">
+        <div class="player-info-row">
+          <img src="/static/assets/rmm-monogram-transparent.png" alt="RMM Studios" class="rmm-logo-bottom">
+          <div class="player-info-text">
+            <div class="player-status-row">
+              <span id="status-dot" class="status-dot status-ready" aria-hidden="true"></span>
+              <span id="player-status" class="player-status">Pronto</span>
+            </div>
+            <div id="player-progress" class="player-progress">Nenhum documento</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Transporte -->
+      <div class="player-transport">
+        <div class="transport-buttons">
+          <button id="btn-prev" type="button" class="btn-transport" title="Parágrafo anterior (←)" aria-label="Parágrafo anterior" disabled>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polygon points="19 20 9 12 19 4 19 20" fill="currentColor" stroke="none"/>
+              <line x1="5" y1="5" x2="5" y2="19"/>
+            </svg>
+          </button>
+
+          <button id="btn-play-pause" type="button" class="btn-play" title="Reproduzir / Pausar (Espaço)" aria-label="Reproduzir" disabled>
+            <svg id="icon-play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <polygon points="7 4 20 12 7 20 7 4"/>
+            </svg>
+            <svg id="icon-pause" class="hidden" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <rect x="6" y="4" width="4" height="16" rx="1"/>
+              <rect x="14" y="4" width="4" height="16" rx="1"/>
+            </svg>
+          </button>
+
+          <button id="btn-next" type="button" class="btn-transport" title="Próximo parágrafo (→)" aria-label="Próximo parágrafo" disabled>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polygon points="5 4 15 12 5 20 5 4" fill="currentColor" stroke="none"/>
+              <line x1="19" y1="5" x2="19" y2="19"/>
+            </svg>
+          </button>
+
+          <button id="btn-stop" type="button" class="btn-transport" title="Parar leitura" aria-label="Parar leitura" disabled>
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <rect x="6" y="6" width="12" height="12" rx="1.5"/>
+            </svg>
+          </button>
+        </div>
+
+        <p class="shortcuts-hint" aria-hidden="true">
+          <kbd>Espaço</kbd> Play/Pause · <kbd>←</kbd> <kbd>→</kbd> Parágrafo · <kbd>↑</kbd> <kbd>↓</kbd> Velocidade
+        </p>
+      </div>
+
+      <!-- Velocidade, voz e exportação -->
+      <div class="player-settings">
+        <div class="select-group">
+          <label for="speed-select" class="sr-only">Velocidade da leitura</label>
+          <select id="speed-select" class="control-select" title="Velocidade de leitura (↑ / ↓)">
+            <option value="0.75">0.75x</option>
+            <option value="1">1.0x</option>
+            <option value="1.25">1.25x</option>
+            <option value="1.5">1.5x</option>
+            <option value="1.75">1.75x</option>
+            <option value="2">2.0x</option>
+          </select>
+        </div>
+
+        <div class="select-group select-voice-wrap">
+          <label for="voice-select" class="sr-only">Voz de síntese</label>
+          <select id="voice-select" class="control-select control-select-voice" title="Selecionar voz">
+            <option value="">Carregando vozes...</option>
+          </select>
+        </div>
+
+        <div class="export-group">
+          <button id="btn-export-wav" type="button" class="btn btn-export" title="Exportar documento completo como WAV" disabled>
+            <svg class="icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 3v12"/>
+              <path d="m7 10 5 5 5-5"/>
+              <path d="M5 19h14"/>
+            </svg>
+            <span>Exportar WAV</span>
+          </button>
+          <button id="btn-export-mp3" type="button" class="btn btn-export" title="Exportar documento completo como MP3" disabled>
+            <svg class="icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 3v12"/>
+              <path d="m7 10 5 5 5-5"/>
+              <path d="M5 19h14"/>
+            </svg>
+            <span>Exportar MP3</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>
