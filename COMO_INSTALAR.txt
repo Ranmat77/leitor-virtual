@@ -42,8 +42,9 @@
    - Formatos aceitos: .md, .markdown, .txt, .docx e .pdf
      (PDFs escaneados como imagem nao possuem texto
      selecionavel).
-   - Voce tambem pode abrir o arquivo apresentacao.html
-     com dois cliques para ver um resumo visual rapido.
+   - Voce tambem pode abrir o arquivo
+     docs\apresentacao-guia-rapido.html com dois cliques
+     para ver o guia visual passo a passo.
 
 ==================================================
   Powered by RMM Studios
